@@ -1,4 +1,6 @@
 <img width="320" height="331" alt="image" src="https://github.com/user-attachments/assets/c9d2efca-3c5d-4d2e-b016-471a32d99979" />
+
+
 # LeetCode 3561 — Resulting String After Adjacent Removals
 
 **Difficulty:** Medium  
