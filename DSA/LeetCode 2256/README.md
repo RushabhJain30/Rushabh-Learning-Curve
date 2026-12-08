@@ -180,5 +180,5 @@ The minimum difference is `0`, which occurs at index `3`.
 ## Key Takeaway
 
 Whenever a problem requires calculating left and right subarray sums repeatedly, think about using a running prefix sum and total sum.
-
+Solved Peacefully..
 **Pattern: Prefix Sum + Running Sum + Minimum Tracking.
