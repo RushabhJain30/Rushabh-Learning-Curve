@@ -10,6 +10,7 @@ open: what I study, what I build, and where I get stuck.
 - **System design:** one design per week with requirements, estimates, diagrams and trade-offs.
 - **Projects:** working builds with their own READMEs, for example a RAG question-answering
   tool over enterprise documents and an AI support-ticket triage tool.
+  It is called Plumb you can check that Repository for Details.
 - **Java and Spring Boot:** small runnable demos of collections, streams, OOP and REST APIs.
 - **Notes and reviews:** a daily log, a weekly review, and a mistake log.
 
