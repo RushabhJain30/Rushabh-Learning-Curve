@@ -1,0 +1,312 @@
+# LeetCode 2104 — Sum of Subarray Ranges
+
+**Difficulty:** Medium  
+**Topics:** Array, Monotonic Stack, Contribution Technique  
+**Language:** Java
+
+## 1. Problem Understanding
+
+We are given an integer array `nums[]`.
+
+Our task is to calculate the sum of the ranges of all possible contiguous subarrays.
+
+The **range** of a subarray is defined as:
+
+```text
+Range = Maximum Element - Minimum Element
+```
+
+We need to calculate the sum of these ranges across every non-empty contiguous subarray.
+
+### Example
+
+**Input:**
+```java
+nums = [1, 2, 3]
+```
+
+**All subarrays and their ranges:**
+
+| Subarray | Minimum | Maximum | Range |
+|---|---:|---:|---:|
+| [1] | 1 | 1 | 0 |
+| [2] | 2 | 2 | 0 |
+| [3] | 3 | 3 | 0 |
+| [1, 2] | 1 | 2 | 1 |
+| [2, 3] | 2 | 3 | 1 |
+| [1, 2, 3] | 1 | 3 | 2 |
+
+**Output:**
+```text
+4
+```
+
+## 2. Approach 1 — Brute Force
+
+### Intuition
+
+Generate every possible contiguous subarray and maintain its minimum and maximum elements.
+
+For every starting index:
+1. Initialize `min` and `max` with the current element.
+2. Extend the subarray using another loop.
+3. Update the minimum and maximum.
+4. Calculate `max - min`.
+5. Add the range to the answer.
+
+### Java Solution
+
+```java
+class Solution {
+    public long subArrayRanges(int[] nums) {
+
+        int n = nums.length;
+        long sum = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            int min = nums[i];
+            int max = nums[i];
+
+            for (int j = i; j < n; j++) {
+
+                min = Math.min(min, nums[j]);
+                max = Math.max(max, nums[j]);
+
+                sum += (long) max - min;
+            }
+        }
+
+        return sum;
+    }
+}
+```
+
+### Complexity
+
+- **Time Complexity:** O(n²) — We generate every possible subarray.
+- **Auxiliary Space Complexity:** O(1) — Only a few variables are used.
+
+This approach is simple but can be optimized using monotonic stacks.
+
+## 3. Approach 2 — Monotonic Stack (Boundary Arrays)
+
+### Intuition
+
+Instead of calculating the range of every subarray individually, we can calculate:
+
+```text
+Sum of Subarray Ranges =
+Sum of Subarray Maximums - Sum of Subarray Minimums
+```
+
+We use monotonic stacks to calculate how many subarrays consider each element as their minimum or maximum.
+
+For every index `i`, we calculate four boundaries.
+
+### For Subarray Minimums
+
+- **PLE:** Previous Less Element (strictly smaller).
+- **NLE:** Next Less or Equal Element.
+
+```text
+leftMin[i]  = Previous Less Element index
+rightMin[i] = Next Smaller or Equal index
+```
+
+Contribution:
+
+```text
+nums[i] * (i - leftMin[i]) * (rightMin[i] - i)
+```
+
+### For Subarray Maximums
+
+- **PGE:** Previous Greater Element (strictly greater).
+- **NGE:** Next Greater or Equal Element.
+
+```text
+leftMax[i]  = Previous Greater Element index
+rightMax[i] = Next Greater or Equal index
+```
+
+Contribution:
+
+```text
+nums[i] * (i - leftMax[i]) * (rightMax[i] - i)
+```
+
+Finally:
+
+```text
+Answer = Total Maximum Contribution - Total Minimum Contribution
+```
+
+### Java Solution
+
+```java
+import java.util.Stack;
+
+class Solution {
+    public long subArrayRanges(int[] nums) {
+
+        int n = nums.length;
+
+        int[] leftMin = new int[n];
+        int[] rightMin = new int[n];
+
+        int[] leftMax = new int[n];
+        int[] rightMax = new int[n];
+
+        Stack<Integer> st = new Stack<>();
+
+        // Previous Smaller Element
+        for (int i = 0; i < n; i++) {
+            while (!st.isEmpty() &&
+                   nums[st.peek()] >= nums[i]) {
+                st.pop();
+            }
+
+            leftMin[i] = st.isEmpty() ? -1 : st.peek();
+            st.push(i);
+        }
+
+        st.clear();
+
+        // Next Smaller or Equal Element
+        for (int i = n - 1; i >= 0; i--) {
+            while (!st.isEmpty() &&
+                   nums[st.peek()] > nums[i]) {
+                st.pop();
+            }
+
+            rightMin[i] = st.isEmpty() ? n : st.peek();
+            st.push(i);
+        }
+
+        st.clear();
+
+        // Previous Greater Element
+        for (int i = 0; i < n; i++) {
+            while (!st.isEmpty() &&
+                   nums[st.peek()] <= nums[i]) {
+                st.pop();
+            }
+
+            leftMax[i] = st.isEmpty() ? -1 : st.peek();
+            st.push(i);
+        }
+
+        st.clear();
+
+        // Next Greater or Equal Element
+        for (int i = n - 1; i >= 0; i--) {
+            while (!st.isEmpty() &&
+                   nums[st.peek()] < nums[i]) {
+                st.pop();
+            }
+
+            rightMax[i] = st.isEmpty() ? n : st.peek();
+            st.push(i);
+        }
+
+        long minSum = 0;
+        long maxSum = 0;
+
+        for (int i = 0; i < n; i++) {
+
+            long minCount =
+                (long)(i - leftMin[i]) * (rightMin[i] - i);
+
+            long maxCount =
+                (long)(i - leftMax[i]) * (rightMax[i] - i);
+
+            minSum += minCount * nums[i];
+            maxSum += maxCount * nums[i];
+        }
+
+        return maxSum - minSum;
+    }
+}
+```
+
+
+
+## 5. Dry Run
+
+**Input:**
+```java
+nums = [1, 2, 3]
+```
+
+All subarray minimums:
+
+| Subarray | Minimum |
+|---|---:|
+| [1] | 1 |
+| [2] | 2 |
+| [3] | 3 |
+| [1, 2] | 1 |
+| [2, 3] | 2 |
+| [1, 2, 3] | 1 |
+
+```text
+Sum of Minimums = 1 + 2 + 3 + 1 + 2 + 1
+                = 10
+```
+
+All subarray maximums:
+
+| Subarray | Maximum |
+|---|---:|
+| [1] | 1 |
+| [2] | 2 |
+| [3] | 3 |
+| [1, 2] | 2 |
+| [2, 3] | 3 |
+| [1, 2, 3] | 3 |
+
+```text
+Sum of Maximums = 1 + 2 + 3 + 2 + 3 + 3
+                = 14
+```
+
+Therefore:
+
+```text
+Answer = Sum of Maximums - Sum of Minimums
+
+       = 14 - 10
+
+       = 4
+```
+
+**Output:**
+```text
+4
+```
+
+## 6. Complexity Analysis
+
+### Comparison
+
+| Approach | Time Complexity | Auxiliary Space |
+|---|---:|---:|
+| Brute Force | O(n²) | O(1) |
+| Monotonic Stack (Boundary Arrays) | O(n) | O(n) |
+| Monotonic Stack (Single Pass) | O(n) | O(n) |
+
+Both stack approaches have linear time complexity.
+
+The single-pass approach avoids storing four separate boundary arrays.
+
+## 7. What I Learned
+
+- How to calculate the sum of subarray minimums and maximums separately.
+- How to use monotonic increasing and decreasing stacks.
+- How previous and next smaller/greater elements determine contribution boundaries.
+- How the contribution technique avoids generating every subarray.
+- How to handle duplicate elements using asymmetric comparison operators.
+- How to calculate contributions when an element is popped from a stack.
+- Why `long` is important when multiplying contribution counts and array values.
+
